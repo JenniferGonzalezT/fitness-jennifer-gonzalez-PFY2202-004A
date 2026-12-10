@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { CATEGORIAS_ENTRENAMIENTO, NIVELES_ENTRENAMIENTO, validarFormularioEntrenamiento } from '../utils/validators';
 import CampoFormulario from './CampoFormulario';
+import SelectorEjercicios from './SelectorEjercicios';
 
 const ESTADO_INICIAL = {
   titulo: '',
@@ -13,6 +14,7 @@ const ESTADO_INICIAL = {
 
 export default function FormularioEntrenamiento({ onEntrenamientoCreado }) {
   const [formData, setFormData] = useState(ESTADO_INICIAL);
+  const [ejercicios, setEjercicios] = useState([]);
   const [errores, setErrores] = useState({});
   const [enviando, setEnviando] = useState(false);
   const [errorServidor, setErrorServidor] = useState(null);
@@ -57,6 +59,7 @@ export default function FormularioEntrenamiento({ onEntrenamientoCreado }) {
               ? Number(formData.caloriasQuemadas)
               : undefined,
           descripcion: formData.descripcion.trim(),
+          ejercicios: ejercicios.length > 0 ? ejercicios : undefined,
         }),
       });
 
@@ -66,6 +69,7 @@ export default function FormularioEntrenamiento({ onEntrenamientoCreado }) {
 
       const creado = await respuesta.json();
       setFormData(ESTADO_INICIAL);
+      setEjercicios([]);
 
       if (onEntrenamientoCreado) {
         onEntrenamientoCreado(creado);
@@ -143,13 +147,14 @@ export default function FormularioEntrenamiento({ onEntrenamientoCreado }) {
           label="Categoría *"
           error={errores.categoria}
           errorTestId="error-categoria"
+          esSelect
         >
           <select
             id="categoria-entrenamiento"
             data-testid="select-categoria"
             value={formData.categoria}
             onChange={actualizarCampo('categoria')}
-            className="input-form"
+            className="select-form"
           >
             {CATEGORIAS_ENTRENAMIENTO.map((cat) => (
               <option key={cat} value={cat}>
@@ -163,13 +168,14 @@ export default function FormularioEntrenamiento({ onEntrenamientoCreado }) {
           id="nivel-entrenamiento"
           testId="nivel"
           label="Nivel"
+          esSelect
         >
           <select
             id="nivel-entrenamiento"
             data-testid="select-nivel"
             value={formData.nivel}
             onChange={actualizarCampo('nivel')}
-            className="input-form"
+            className="select-form"
           >
             {NIVELES_ENTRENAMIENTO.map((niv) => (
               <option key={niv} value={niv}>
@@ -215,6 +221,11 @@ export default function FormularioEntrenamiento({ onEntrenamientoCreado }) {
           />
         </CampoFormulario>
       </div>
+
+      <SelectorEjercicios
+        ejercicios={ejercicios}
+        onChangeEjercicios={setEjercicios}
+      />
 
       <div className="mt-5 flex justify-end">
         <button

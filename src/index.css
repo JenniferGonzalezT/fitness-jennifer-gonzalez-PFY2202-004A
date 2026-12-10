@@ -27,15 +27,37 @@ body {
     @apply inline-block px-2.5 py-0.5 text-xs font-semibold rounded-full;
   }
 
-  .input-form {
-    @apply mt-1 block w-full rounded-lg border border-rose-200 bg-white px-3 py-2 text-sm text-color-oscuro shadow-sm focus:border-color-primario focus:outline-none focus:ring-2 focus:ring-color-secundario/40 transition-colors;
-  }
-
   .label-form {
     @apply block text-sm font-medium text-color-oscuro;
   }
 
   .error-form {
     @apply text-xs text-color-primario mt-1;
+  }
+
+  .input-form {
+    @apply mt-1 block w-full rounded-lg border border-rose-200 bg-white px-3 py-2 text-sm text-color-oscuro shadow-sm focus:border-color-primario focus:outline-none focus:ring-2 focus:ring-color-secundario/40 transition-colors;
+  }
+
+  .select-form {
+    @apply mt-1 block w-full appearance-none rounded-lg border border-rose-200 bg-white pl-3 pr-9 py-2 text-sm text-color-oscuro shadow-sm focus:border-color-primario focus:outline-none focus:ring-2 focus:ring-color-secundario/40 transition-colors cursor-pointer;
+  }
+
+  .checkbox-cherry {
+    appearance: none;
+    -webkit-appearance: none;
+    @apply h-5 w-5 rounded border border-rose-300 bg-white cursor-pointer transition-colors duration-150 shrink-0 focus:outline-none focus:ring-2 focus:ring-color-secundario/50;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: 70% 70%;
+  }
+
+  .checkbox-cherry:checked {
+    @apply bg-color-primario border-color-primario;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23ffffff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-6.5'/%3E%3C/svg%3E");
+  }
+
+  .toast-exito {
+    @apply fixed bottom-6 right-6 z-50 max-w-md rounded-xl bg-color-oscuro text-white border-l-4 border-color-primario px-5 py-4 shadow-2xl flex items-center justify-between gap-4 text-base font-semibold;
   }
 }

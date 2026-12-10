@@ -105,3 +105,28 @@ export function calcularProgreso(completados, total) {
   const seguros = Math.min(Math.max(Number(completados) || 0, 0), total);
   return Math.round((seguros / total) * 100);
 }
+
+export function filtrarEntrenamientos(
+  lista,
+  { categoria = 'Todas', busqueda = '' } = {},
+) {
+  if (!Array.isArray(lista)) return [];
+
+  const categoriaLimpia = typeof categoria === 'string' ? categoria.trim() : 'Todas';
+  const texto = typeof busqueda === 'string' ? busqueda.trim().toLowerCase() : '';
+
+  return lista.filter((item) => {
+    const coincideCategoria =
+      !categoriaLimpia ||
+      categoriaLimpia === 'Todas' ||
+      item.categoria === categoriaLimpia;
+
+    const coincideTexto =
+      !texto ||
+      (typeof item.titulo === 'string' && item.titulo.toLowerCase().includes(texto)) ||
+      (typeof item.categoria === 'string' &&
+        item.categoria.toLowerCase().includes(texto));
+
+    return coincideCategoria && coincideTexto;
+  });
+}

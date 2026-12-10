@@ -33,7 +33,7 @@ export default function ListaEjercicios({
                 checked={estaCompletado}
                 onChange={() => onAlternarEjercicio(ejercicio.id)}
                 data-testid={`checkbox-ejercicio-${ejercicio.id}`}
-                className="h-5 w-5 rounded border-rose-300 text-color-primario focus:ring-color-primario"
+                className="checkbox-cherry"
               />
               <span
                 className={`font-semibold text-base ${
