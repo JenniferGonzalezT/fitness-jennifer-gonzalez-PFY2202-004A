@@ -1,7 +1,16 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { BrowserRouter } from 'react-router';
+import { ApolloProvider } from '@apollo/client/react';
+import { createApolloClient } from './graphql/client';
 import './index.css';
 import App from './App.jsx';
+
+// Guardar la ruta base de Vite para resolver endpoints REST en desarrollo y GitHub Pages
+window.__APP_BASE_URL__ = import.meta.env.BASE_URL;
+
+const apolloClient = createApolloClient(`${import.meta.env.BASE_URL}graphql`);
+const basename = import.meta.env.BASE_URL.replace(/\/$/, '') || '/';
 
 async function enableMocking() {
   // Mantiene MSW activo en desarrollo y en el build estático (GitHub Pages),
@@ -31,7 +40,11 @@ enableMocking()
   .finally(() => {
     createRoot(document.getElementById('root')).render(
       <StrictMode>
-        <App />
+        <ApolloProvider client={apolloClient}>
+          <BrowserRouter basename={basename}>
+            <App />
+          </BrowserRouter>
+        </ApolloProvider>
       </StrictMode>,
     );
   });
