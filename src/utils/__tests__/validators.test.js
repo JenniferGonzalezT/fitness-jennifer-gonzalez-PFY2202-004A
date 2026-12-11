@@ -234,6 +234,33 @@ describe('validators.js', () => {
         repeticiones: '3 x 30s',
       });
     });
+
+    test('usa el fallback con índice y timestamp cuando crypto.randomUUID no está disponible', () => {
+      const cryptoOriginal = globalThis.crypto;
+      Object.defineProperty(globalThis, 'crypto', {
+        value: undefined,
+        configurable: true,
+        writable: true,
+      });
+
+      try {
+        const resultado = validarDetalleEntrenamiento({
+          caloriasQuemadas: 150,
+          ejercicios: [
+            { nombre: 'Sentadillas', repeticiones: '3 x 12' },
+          ],
+        });
+
+        expect(resultado.ejercicios).toHaveLength(1);
+        expect(resultado.ejercicios[0].id).toMatch(/^ej-0-\d+$/);
+      } finally {
+        Object.defineProperty(globalThis, 'crypto', {
+          value: cryptoOriginal,
+          configurable: true,
+          writable: true,
+        });
+      }
+    });
   });
 
   describe('validarFormularioEntrenamiento', () => {
