@@ -12,6 +12,7 @@
     "test:coverage": "NODE_OPTIONS=--experimental-vm-modules jest --coverage",
     "cy:open": "cypress open",
     "cy:run": "cypress run",
+    "cy:e2e": "start-server-and-test dev http://localhost:5173 cy:run",
     "predeploy": "npm run build",
     "deploy": "gh-pages -d dist"
   },
@@ -46,6 +47,7 @@
     "jest-fixed-jsdom": "^0.0.11",
     "msw": "^2.15.0",
     "postcss": "^8.5.34",
+    "start-server-and-test": "^3.0.13",
     "tailwindcss": "^3.4.19",
     "vite": "^8.4.0"
   },
