@@ -1,4 +1,4 @@
-# 🍒 CherryFit — Seguimiento de Planes de Entrenamiento 💪
+# 🍒 CherryFit — Seguimiento de Planes de Entrenamiento
 
 ## 📎 Descripción
 
