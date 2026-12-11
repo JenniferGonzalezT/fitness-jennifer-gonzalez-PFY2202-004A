@@ -15,3 +15,11 @@
 
 // Import commands.js using ES2015 syntax:
 import './commands'
+
+afterEach(() => {
+  cy.window({ log: false }).then((win) => {
+    if (win.msw?.worker) {
+      win.msw.worker.resetHandlers();
+    }
+  });
+});

@@ -23,6 +23,10 @@ async function enableMocking() {
   }
 
   const { worker } = await import('./mocks/browser');
+  const { graphql, http, HttpResponse } = await import('msw');
+
+  // Exponer MSW para controlarlo desde pruebas E2E (Cypress)
+  window.msw = { worker, graphql, http, HttpResponse };
 
   return worker.start({
     serviceWorker: {
