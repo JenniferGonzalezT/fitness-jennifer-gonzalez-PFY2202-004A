@@ -23,6 +23,8 @@ function obtenerProgresoGuardado(entrenamientoId) {
 
 export default function ContenidoDetalleEntrenamiento({ id }) {
   const { data: listaData } = useFetch('/api/entrenamientos');
+  const [errorReintento, setErrorReintento] = useState(null);
+
   const {
     data: gqlData,
     loading: gqlCargando,
@@ -77,9 +79,23 @@ export default function ContenidoDetalleEntrenamiento({ id }) {
     setCompletadosIds([]);
   };
 
-  const mensajeErrorGraphql = gqlError
-    ? gqlError.message || 'No pudimos obtener los detalles del entrenamiento.'
-    : null;
+  const manejarReintentar = async () => {
+    setErrorReintento(null);
+    try {
+      await refetch();
+    } catch (err) {
+      const msg =
+        err?.message || 'No fue posible actualizar los detalles al reintentar.';
+      setErrorReintento(msg);
+      console.warn('Error al reintentar consulta GraphQL:', err);
+    }
+  };
+
+  const mensajeErrorGraphql = errorReintento
+    ? errorReintento
+    : gqlError
+      ? gqlError.message || 'No pudimos obtener los detalles del entrenamiento.'
+      : null;
 
   return (
     <section className="page-container" data-testid="vista-detalle-entrenamiento">
@@ -96,7 +112,7 @@ export default function ContenidoDetalleEntrenamiento({ id }) {
       <EstadoConsulta
         cargando={gqlCargando}
         error={mensajeErrorGraphql}
-        onReintentar={() => refetch()}
+        onReintentar={manejarReintentar}
         mensajeCarga="Cargando rutina y calorías..."
       >
         <ResumenProgresoEntrenamiento
