@@ -9,7 +9,9 @@ Aplicación web SPA (Single Page Application) desarrollada con React y Vite para
 
 - **Integración Híbrida (REST + GraphQL) con MSW:**
   - **API REST (`GET /api/entrenamientos` y `POST /api/entrenamientos`):** Permite consultar el listado de planes de entrenamiento y registrar nuevos planes con latencia simulada.
+
   - **API GraphQL (`GetDetalleEntrenamiento($entrenamientoId: ID!)`):** Consultada mediante **Apollo Client** (`useQuery`) para obtener calorías quemadas y el detalle de ejercicios y repeticiones de cada plan.
+
   - **Configuración con MSW:** Intercepción de peticiones tanto en el navegador (`msw/browser`) como en pruebas automatizadas (`msw/node`) con reinicio de estado en memoria (`resetMockDB`).
 
 - **Custom Hook `useFetch` con Caché y Control de Peticiones:**
@@ -20,10 +22,12 @@ Aplicación web SPA (Single Page Application) desarrollada con React y Vite para
 
 - **Validación Defensiva y Selectores Estables (`data-testid`):**
   - Validadores puros en `src/utils/validators.js` (`esEntrenamientoValido`, `esEjercicioValido`, `esDetalleValido`, `validarEntrenamientos`, `validarDetalleEntrenamiento`, `validarFormularioEntrenamiento`, `calcularProgreso`, `filtrarEntrenamientos`).
+
   - Uso consistente de atributos `data-testid` junto con roles y etiquetas accesibles para pruebas desacopladas de cambios visuales.
 
 - **Enrutamiento, Code Splitting y Diseño con Tailwind CSS:**
   - Rutas centralizadas en `src/routes/routes.config.jsx` con carga diferida (`React.lazy` + `<Suspense>`), vista de detalle parametrizada (`/entrenamiento/:id`) y ruta comodín `404` (`NotFound`).
+
   - Paleta personalizada (`color-primario`, `color-secundario`, `color-claro`, `color-oscuro`) y clases reutilizables en `src/index.css` con `@layer components`.
 
 
@@ -40,18 +44,19 @@ Aplicación web SPA (Single Page Application) desarrollada con React y Vite para
 - **Testing E2E:** Cypress (`cypress`)
 - **Calidad de Código (Linting):** ESLint (`eslint`, `eslint-plugin-react-hooks`, `eslint-plugin-react-refresh`)
 
+
 ## 📂 Estructura del Proyecto
 
 ```text
 fitness/
 ├── cypress/
 │   ├── e2e/
-│   │   └── cherryfit.cy.js              # 5 pruebas E2E de flujos completos con MSW
+│   │   └── cherryfit.cy.js              # 7 pruebas E2E de flujos completos con MSW (REST + GraphQL)
 │   ├── fixtures/
 │   │   └── example.json                 # Datos de ejemplo generados por Cypress
 │   └── support/
 │       ├── commands.js                  # Comandos personalizados de Cypress
-│       └── e2e.js                       # Configuración global de soporte E2E
+│       └── e2e.js                       # Soporte global y reset de handlers MSW tras cada prueba
 ├── docs/
 │   ├── cobertura-jest.png               # Captura del reporte de cobertura de Jest
 │   ├── linting.png                      # Captura de validación sin errores con ESLint
@@ -117,6 +122,7 @@ fitness/
 ## 🧪 Pruebas Automatizadas y Calidad de Código
 
 ### 1. Pruebas Unitarias e Integración (Jest + RTL + MSW)
+
 ```bash
 # Ejecutar todas las suites de pruebas
 npm test
@@ -128,36 +134,60 @@ npm run test:coverage
 ### Resumen de cobertura (16 suites · 75 pruebas aprobadas)
 | Métrica | Cobertura obtenida | Mínimo requerido |
 | :--- | :--- | :--- |
-| Sentencias (Stmts) | 98.25% | 90% |
-| Funciones (Funcs) | 98.87% | 90% |
-| Líneas (Lines) | 98.88% | 90% |
-| Ramas (Branch) | 94.71% | — |
+| Sentencias (Stmts) | 97.27 % | 90 % |
+| Funciones (Funcs) | 98.87 % | 90 % |
+| Líneas (Lines) | 97.81 % | 90 % |
+| Ramas (Branch) | 93.30 % | — |
 
 #### Captura `npm run test:coverage`:
 ![Reporte de cobertura con Jest](docs/cobertura-jest.png)
 
+
 ### 2. Pruebas End-to-End (E2E) con Cypress
 Las pruebas E2E validan los flujos completos en el navegador con Vite y MSW activos (`cypress/e2e/cherryfit.cy.js`):
 1. **Carga inicial del catálogo (REST + MSW):** Verifica `nav`, `footer`, `h1` y los planes iniciales de entrenamiento.
+
 2. **Filtros por categoría y búsqueda en tiempo real:** Filtra por categoría, busca por texto y comprueba el estado vacío sin coincidencias.
+
 3. **Registro de nuevo entrenamiento:** Completa el formulario, verifica la notificación `Toast` y confirma que el plan aparece en el listado.
-4. **Detalle vía GraphQL, progreso y `Desmarcar todo`:** Navega al detalle, marca ejercicios, verifica el porcentaje y el botón **Desmarcar todo**, y vuelve al inicio.
-5. **Ruta inexistente (`404`):** Visita una ruta no válida, verifica `NotFound` y regresa a la página principal.
+
+4. **Detalle vía GraphQL, progreso y `Desmarcar todo`:** Navega al detalle, marca ejercicios, verifica persistencia en `localStorage`, usa **Desmarcar todo** y vuelve a `Home`.
+
+5. **Error y recuperación en GraphQL (detalle):** Simula un error GraphQL, valida el mensaje de error y verifica la recuperación de datos al reintentar.
+
+6. **Error y recuperación en REST (listado):** Simula un error `500` en `GET /api/entrenamientos`, valida el mensaje de error y comprueba la recuperación del listado al reintentar.
+
+7. **Ruta inexistente (`404`):** Visita una ruta no válida, verifica `NotFound` y regresa a la página principal.
+
+
+#### Opción 1: Ejecución manual (dos terminales)
+En una terminal, levanta el servidor local de desarrollo:
 
 ```bash
-# En una terminal, levantar el servidor local
 npm run dev
+```
 
-# En una segunda terminal, ejecutar Cypress (modo visual o consola)
-# Modo Visual
+En una segunda terminal, ejecuta Cypress en modo visual o en consola:
+
+```bash
+# Modo visual
 npm run cy:open
 
-# Modo Consola
+# Modo consola
 npm run cy:run
 ```
 
-#### Captura `npm run cy:run`:
+
+#### Opción 2: Ejecución automática (`start-server-and-test`)
+Levanta automáticamente el servidor de Vite, espera que responda en `http://localhost:5173`, ejecuta la suite E2E y detiene el servidor al finalizar (requiere que el puerto `5173` esté disponible al iniciar):
+
+```bash
+npm run cy:e2e
+```
+
+#### Captura `npm run cy:e2e`:
 ![Ejecución de pruebas E2E con Cypress](docs/pruebas-cypress.png)
+
 
 ### 3. Linting (ESLint)
 ```bash
