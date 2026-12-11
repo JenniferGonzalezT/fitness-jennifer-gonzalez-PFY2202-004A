@@ -29,7 +29,7 @@ async function enableMocking() {
       url: `${import.meta.env.BASE_URL}mockServiceWorker.js`,
       options: { scope: import.meta.env.BASE_URL },
     },
-    onUnhandledRequest: 'bypass',
+    onUnhandledRequest: 'warn',
   });
 }
 
