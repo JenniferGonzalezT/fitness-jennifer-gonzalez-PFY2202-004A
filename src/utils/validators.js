@@ -42,6 +42,13 @@ export const esDetalleValido = (detalle) =>
 export const validarEntrenamientos = (lista) =>
   Array.isArray(lista) ? lista.filter(esEntrenamientoValido) : [];
 
+const generarIdEjercicioFallback = (idx) => {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return `ej-${crypto.randomUUID()}`;
+  }
+  return `ej-${idx}-${Date.now()}`;
+};
+
 export const validarDetalleEntrenamiento = (detalle) => {
   if (!esDetalleValido(detalle)) {
     return { caloriasQuemadas: 0, ejercicios: [] };
@@ -50,7 +57,10 @@ export const validarDetalleEntrenamiento = (detalle) => {
   return {
     caloriasQuemadas: detalle.caloriasQuemadas,
     ejercicios: detalle.ejercicios.map((ej, idx) => ({
-      id: ej.id ? String(ej.id) : `ej-${idx}`,
+      id:
+        ej.id !== undefined && ej.id !== null && String(ej.id).trim() !== ''
+          ? String(ej.id).trim()
+          : generarIdEjercicioFallback(idx),
       nombre: ej.nombre.trim(),
       repeticiones: ej.repeticiones.trim(),
     })),
@@ -62,7 +72,7 @@ export function validarFormularioEntrenamiento({
   duracion = '',
   categoria = '',
   caloriasQuemadas = '',
-}) {
+} = {}) {
   const errores = {};
   const tituloLimpio = titulo.trim();
   const categoriaLimpia = categoria.trim();
